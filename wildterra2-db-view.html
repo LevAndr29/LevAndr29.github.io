@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>База предметов WT2 — просмотр</title>
+<style>
+  :root{
+    --bg:#1b1d22; --panel:#26292f; --panel2:#2f333a; --border:#3a3f48;
+    --text:#e6e8eb; --muted:#9aa0a8; --accent:#c89b3c; --accent2:#8a6d2b;
+    --ok:#4caf7d; --danger:#d9534f; --info:#5b9bd5; --link:#7db8e6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    font-size:clamp(14px,1.6vw,16px);line-height:1.5}
+  a{color:var(--link)}
+  header{background:linear-gradient(180deg,#23261c,#1b1d22);border-bottom:2px solid var(--accent);
+    padding:14px clamp(12px,3vw,28px)}
+  header h1{margin:0;font-size:clamp(1.1rem,3.4vw,1.7rem);color:var(--accent);letter-spacing:.5px;display:inline}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+  .modebadge{display:inline-block;margin-left:10px;padding:2px 12px;border-radius:999px;font-size:.75rem;font-weight:600;vertical-align:middle;border:1px solid var(--border)}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px clamp(12px,3vw,28px);background:var(--panel);
+    border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+  nav button{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+    padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.9rem;transition:.15s}
+  nav button:hover{border-color:var(--accent)}
+  nav button.active{background:var(--accent);color:#1b1d22;border-color:var(--accent);font-weight:600}
+  main{padding:clamp(12px,3vw,28px);max-width:1200px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;
+    padding:clamp(12px,2.5vw,20px);margin-bottom:18px}
+  .card h2{margin:0 0 14px;font-size:clamp(1rem,2.4vw,1.25rem);color:var(--accent)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:160px}
+  label{font-size:.8rem;color:var(--muted)}
+  input,select,textarea{background:var(--bg);color:var(--text);border:1px solid var(--border);
+    border-radius:5px;padding:8px 10px;font-size:.95rem;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:60px}
+  button.btn{background:var(--accent2);color:#fff;border:1px solid var(--accent2);
+    padding:8px 14px;border-radius:5px;cursor:pointer;font-size:.9rem;transition:.15s}
+  button.btn:hover{background:var(--accent);border-color:var(--accent)}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600;color:#1b1d22}
+  button.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+  button.btn.danger:hover{background:var(--danger);color:#fff}
+  button.btn.small{padding:4px 9px;font-size:.8rem}
+  button.btn.ghost{background:transparent;border-color:var(--border);color:var(--muted)}
+  button.btn.ghost:hover{color:var(--text);border-color:var(--accent)}
+  .search{position:relative;margin-bottom:12px}
+  .search input{padding-left:34px}
+  .search:before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.85rem;opacity:.6}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  thead th{text-align:left;padding:9px 10px;border-bottom:2px solid var(--accent);color:var(--accent);white-space:nowrap}
+  tbody td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--panel2)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600;white-space:nowrap}
+  .badge.gathered{background:#3b4a3a;color:#9bd79b}
+  .badge.crafted{background:#4a3f2b;color:#e6c878}
+  .badge.both{background:#3b3a4a;color:#b9b6e6}
+  .badge.none{background:#3a3a3a;color:var(--muted)}
+  .badge.recipe{background:#2b4a4a;color:#9bd7d7}
+  .tag{display:inline-block;background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:10px;font-size:.75rem;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:#33373d;color:#fff;padding:10px 18px;border-radius:6px;border:1px solid var(--accent);
+    box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:100;font-size:.9rem;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 14px;color:var(--accent)}
+  .detail-grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:760px){.detail-grid{grid-template-columns:1.2fr 1fr}}
+  .tree{font-size:.85rem;line-height:1.7}
+  .tree ul{list-style:none;padding-left:22px;margin:0;border-left:1px dashed var(--border)}
+  .tree li{position:relative;padding-left:8px}
+  .tree li:before{content:"└";position:absolute;left:-14px;color:var(--muted)}
+  .tree .qty{color:var(--accent);font-weight:600}
+  .tree .raw{color:#9bd79b}
+  .ing-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border)}
+  .ing-row .name{flex:1;min-width:120px}
+  .ing-row input[type=number]{width:80px}
+  .combo{position:relative}
+  .combo-list{position:absolute;top:100%;left:0;right:0;background:var(--bg);border:1px solid var(--accent);
+    border-radius:0 0 6px 6px;max-height:220px;overflow:auto;z-index:20;display:none}
+  .combo-list.show{display:block}
+  .combo-item{padding:8px 12px;cursor:pointer;font-size:.88rem}
+  .combo-item:hover,.combo-item.active{background:var(--panel2)}
+  .combo-item .sub{font-size:.75rem;color:var(--muted)}
+  .calc-result{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:14px}
+  .calc-result h3{margin:0 0 10px;color:var(--accent)}
+  .raw-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+  .raw-item{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:8px 12px}
+  .raw-item .n{display:block;font-weight:600}
+  .raw-item .q{color:var(--accent);font-weight:700}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-bottom:12px}
+  .stats b{color:var(--text)}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px}
+  .del-x{color:var(--danger);cursor:pointer;font-weight:700;padding:0 4px}
+  .footer{color:var(--muted);font-size:.78rem;text-align:center;padding:18px;border-top:1px solid var(--border)}
+  .loader{text-align:center;padding:60px 20px;color:var(--muted)}
+  .spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);
+    border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{color:var(--danger);background:#3a2222;border:1px solid var(--danger);border-radius:6px;padding:12px;margin:14px 0}
+  .switch{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .switch button{background:transparent;color:var(--muted);border:none;padding:6px 12px;cursor:pointer;font-size:.82rem}
+  .switch button.active{background:var(--accent);color:#1b1d22;font-weight:600}
+  .storebar{margin-top:10px;font-size:.82rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px}
+  .storebar.warn{border-color:var(--accent);background:#33291a}
+  .storebar .lbl{flex:1;min-width:200px;line-height:1.4}
+  .storebar .lbl b{color:var(--text)}
+  /* компактность */
+  main{padding:clamp(10px,2.5vw,22px)}
+  .card{padding:clamp(10px,2vw,16px);margin-bottom:12px}
+  nav button{padding:6px 12px}
+  thead th{padding:7px 8px}
+  tbody td{padding:6px 8px}
+  /* группы по категориям */
+  .cat-group{margin-bottom:14px}
+  .cat-head{font-weight:600;color:var(--accent);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;
+    margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+  .cat-head .cnt{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+  .irows{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+  .irow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);
+    border-radius:6px;padding:6px 10px;font-size:.88rem}
+  .irow .ilink{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* ссылки на предметы */
+  .ilink{color:var(--link);cursor:pointer;text-decoration:none}
+  .ilink:hover{text-decoration:underline}
+  /* секции и пары ключ-значение в детали */
+  .sec{margin:14px 0 6px;color:var(--accent);font-size:.95rem;font-weight:600}
+  .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;margin:4px 0}
+  .kv .k{color:var(--muted)}
+  .used-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.88rem}
+  .used-item .q{color:var(--accent);font-weight:600}
+  .tag-food{background:#3a2f1a;border:1px solid var(--accent);color:#e6c878}
+</style>
+</head>
+<body>
+<header>
+  <h1>База данных предметов — Wild Terra 2</h1>
+  <span id="modebadge" class="modebadge"></span>
+  <p>Категории, предметы, рецепты и расчёт цепочки крафта. Данные хранятся в SQLite (sql.js) в вашем браузере.</p>
+  <div id="storebar" class="storebar"></div>
+</header>
+<nav id="nav">
+  <button data-tab="items" class="active">Предметы</button>
+  <button data-tab="cooking">Кулинария</button>
+  <button data-tab="categories">Категории</button>
+  <button data-tab="add">+ Добавить предмет</button>
+  <button data-tab="calc">Калькулятор крафта</button>
+</nav>
+<main id="main">
+  <div class="loader" id="loader"><span class="spinner"></span><div style="margin-top:10px">Загрузка базы SQLite…</div></div>
+  <div id="app" style="display:none"></div>
+  <div class="err" id="fatal" style="display:none"></div>
+</main>
+<div class="footer">
+  База предметов Wild Terra 2 · режим просмотра (только чтение). Данные общие с файлом-редактором, хранятся в этом браузере.
+  <br>Чтобы добавить или изменить предметы — откройте wildterra2-db.html. Здесь доступен только «Экспорт .sqlite».
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script>
+"use strict";
+/* ============================== БАЗА ДАННЫХ (SQLite через sql.js) ============================== */
+const CDN = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/";
+const LS_KEY = "wt2db_v1";
+let SQL = null, db = null;
+let state = { tab:"items", currentItem:null, itemSearch:"", itemCategory:null, catSearch:"" };
+
+const SOURCE_LABELS = { gathered:"Добывается", crafted:"Создаётся", both:"Добывается и создаётся" };
+
+// READ_ONLY=false — редактор (можно добавлять/менять). =true — только просмотр.
+// Вьюер (wildterra2-db-view.html) генерируется из этого файла с READ_ONLY=true.
+const READ_ONLY = true;
+
+function $(sel,root){return (root||document).querySelector(sel);}
+function $$(sel,root){return Array.from((root||document).querySelectorAll(sel));}
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if(attrs){
+    if(typeof attrs==="string") e.className=attrs;
+    else for(const k in attrs){
+      if(k==="class") e.className=attrs[k];
+      else if(k==="dataset") Object.assign(e.dataset,attrs[k]);
+      else e.setAttribute(k,attrs[k]);
+    }
+  }
+  if(html!=null){
+    if(typeof html==="object" && html){
+      for(const k in html){
+        if(k==="class") e.className=(e.className?e.className+" ":"")+html[k];
+        else if(k==="dataset") Object.assign(e.dataset,html[k]);
+        else e.setAttribute(k,html[k]);
+      }
+    } else {
+      e.innerHTML=html;
+    }
+  }
+  return e;
+}
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function lastId(){ return q("SELECT last_insert_rowid() AS id")[0].id; }
+
+function q(sql, params){
+  params = params||[];
+  const stmt = db.prepare(sql);
+  try{ stmt.bind(params); const rows=[];
+    while(stmt.step()) rows.push(stmt.getAsObject());
+    return rows;
+  } finally { stmt.free(); }
+}
+function run(sql, params){
+  db.run(sql, params||[]);
+  // last_insert_rowid() нужно читать ДО saveDb(): db.export() внутри saveDb сбрасывает его в 0
+  var lid = /^\s*INSERT/i.test(sql) ? q("SELECT last_insert_rowid() AS id")[0].id : 0;
+  saveDb();
+  return lid;
+}
+
+function createSchema(){
+  db.run(`
+    CREATE TABLE IF NOT EXISTS categories(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS items(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      category_id INTEGER,
+      source_type TEXT NOT NULL DEFAULT 'gathered',
+      description TEXT DEFAULT '',
+      satiety INTEGER,
+      effect TEXT DEFAULT '',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY(category_id) REFERENCES categories(id)
+    );
+    CREATE TABLE IF NOT EXISTS recipes(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      result_item_id INTEGER NOT NULL UNIQUE,
+      result_qty INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY(result_item_id) REFERENCES items(id) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS recipe_ingredients(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recipe_id INTEGER NOT NULL,
+      ingredient_item_id INTEGER NOT NULL,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      UNIQUE(recipe_id, ingredient_item_id),
+      FOREIGN KEY(recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
+      FOREIGN KEY(ingredient_item_id) REFERENCES items(id) ON DELETE CASCADE
+    );
+  `);
+  // миграция для существующих баз: выход результата за 1 крафт
+  try{ db.run("ALTER TABLE recipes ADD COLUMN result_qty INTEGER NOT NULL DEFAULT 1"); }catch(e){ /* колонка уже есть */ }
+  // миграция: свойства кулинарии (сытость / эффект)
+  try{ db.run("ALTER TABLE items ADD COLUMN satiety INTEGER"); }catch(e){ /* уже есть */ }
+  try{ db.run("ALTER TABLE items ADD COLUMN effect TEXT DEFAULT ''"); }catch(e){ /* уже есть */ }
+  // миграция: переименовать категорию «Еда» в «Кулинария» (для старых баз), если «Кулинарии» ещё нет
+  try{
+    const hasCul=q("SELECT id FROM categories WHERE name='Кулинария'")[0];
+    const hasFood=q("SELECT id FROM categories WHERE name='Еда'")[0];
+    if(!hasCul && hasFood){ db.run("UPDATE categories SET name='Кулинария' WHERE name='Еда'"); saveDb(); }
+  }catch(e){ /* игнор */ }
+}
+
+/* ---- Устойчивое хранилище: localStorage -> IndexedDB -> window.name -> память ----
+   В песочнице (sandboxed iframe без allow-same-origin) localStorage бросает
+   SecurityError, поэтому пробуем по цепочке и никогда не падаем. */
+function bytesToB64(data){
+  let bin=""; const chunk=0x8000;
+  for(let i=0;i<data.length;i+=chunk){
+    bin += String.fromCharCode.apply(null, data.subarray(i,i+chunk));
+  }
+  return btoa(bin);
+}
+function b64ToBytes(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+const Store = (function(){
+  const IDB_NAME="wt2db", IDB_STORE="kv", IDB_KEY="db";
+  let mode=null, idb=null, memVal=null;
+  function lsAvail(){
+    try{ const k="__wt2_t"+Date.now(); localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }
+    catch(e){ return false; }
+  }
+  function idbAvail(){ return new Promise(res=>{
+    if(!window.indexedDB){ res(false); return; }
+    try{
+      const r=indexedDB.open("__wt2_t"+Date.now());
+      r.onsuccess=()=>{ try{r.result.close();}catch(e){} try{indexedDB.deleteDatabase("__wt2_t"+Date.now());}catch(e){} res(true); };
+      r.onerror=()=>res(false); r.onupgradeneeded=()=>{};
+    }catch(e){ res(false); }
+  }); }
+  function openIdb(){ return new Promise((resolve,reject)=>{
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  }); }
+  async function init(){
+    if(lsAvail()){ mode="localStorage"; return; }
+    if(await idbAvail()){
+      try{ idb=await openIdb(); mode="indexedDB"; return; }catch(e){ /* далее по цепочке */ }
+    }
+    // window.name переживает перезагрузки в рамках одной вкладки/iframe
+    try{ if(typeof window.name==="string"){ mode="windowName"; return; } }catch(e){}
+    mode="memory";
+  }
+  async function load(){
+    if(mode==="localStorage"){ try{ return localStorage.getItem(LS_KEY); }catch(e){ return null; } }
+    if(mode==="indexedDB" && idb){
+      try{ return await new Promise(res=>{
+        const rq=idb.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(IDB_KEY);
+        rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null);
+      }); }catch(e){ return null; }
+    }
+    if(mode==="windowName"){ try{ return (window.name && window.name.indexOf("wt2:")===0)?window.name.slice(4):null; }catch(e){ return null; } }
+    return memVal;
+  }
+  async function save(b64){
+    if(mode==="localStorage"){ try{ localStorage.setItem(LS_KEY,b64); return true; }catch(e){ return false; } }
+    if(mode==="indexedDB" && idb){
+      try{ await new Promise((res,rej)=>{
+        const tx=idb.transaction(IDB_STORE,"readwrite"); tx.objectStore(IDB_STORE).put(b64,IDB_KEY);
+        tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+      }); return true; }catch(e){ return false; }
+    }
+    if(mode==="windowName"){ try{ window.name="wt2:"+b64; return true; }catch(e){ return false; } }
+    memVal=b64; return true;
+  }
+  return { init, load, save, get mode(){return mode;} };
+})();
+function storeLabel(){
+  switch(Store.mode){
+    case "localStorage": return "localStorage (сохраняется автоматически)";
+    case "indexedDB": return "IndexedDB (сохраняется автоматически)";
+    case "windowName": return "сессионно в этой вкладке (window.name) — для постоянного хранения скачивайте .sqlite";
+    default: return "только в памяти до перезагрузки (хранилище заблокировано песочницей) — скачайте .sqlite";
+  }
+}
+function storeWarn(){ return Store.mode==="windowName" || Store.mode==="memory"; }
+async function saveDb(){
+  try{
+    const b64 = bytesToB64(db.export());
+    const ok = await Store.save(b64);
+    if(!ok) toast("Не удалось сохранить в хранилище. Используйте экспорт .sqlite.");
+  }catch(e){ toast("Ошибка сохранения: "+e.message); }
+}
+async function loadDb(){
+  await Store.init();
+  const saved = await Store.load();
+  if(saved){
+    try{ db = new SQL.Database(b64ToBytes(saved)); createSchema(); return; }
+    catch(e){ console.warn("База повреждена, создаём новую", e); }
+  }
+  db = new SQL.Database();
+  createSchema();
+  seedExample();
+  await saveDb();
+}
+function updateStoreBar(){
+  const bar=$("#storebar"); if(!bar) return;
+  const warn=storeWarn();
+  bar.className="storebar"+(warn?" warn":"");
+  bar.innerHTML=`<span class="lbl">Хранилище: <b>${esc(storeLabel())}</b></span>`;
+  const exp=el("button",{class:"btn small"},"Экспорт .sqlite");
+  exp.onclick=exportDb; bar.appendChild(exp);
+  if(!READ_ONLY){
+    const imp=el("button",{class:"btn ghost small"},"Импорт .sqlite");
+    imp.onclick=()=>$("#imp_file").click(); bar.appendChild(imp);
+  }
+  if(!document.getElementById("imp_file")){
+    const fi=el("input",{type:"file",accept:".sqlite,.db,.sqlitedb",id:"imp_file"});
+    fi.style.display="none"; document.body.appendChild(fi);
+    fi.onchange=(e)=>{ const f=e.target.files[0]; if(f) importDbFile(f); };
+  }
+}
+function exportDb(){
+  try{
+    const data=db.export();
+    const blob=new Blob([data],{type:"application/x-sqlite3"});
+    const url=URL.createObjectURL(blob);
+    const a=el("a",{href:url,download:"wildterra2.sqlite"});
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast("База выгружена");
+  }catch(e){ toast("Ошибка экспорта: "+e.message); }
+}
+function importDbFile(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      db=new SQL.Database(new Uint8Array(r.result));
+      createSchema(); saveDb();
+      toast("База загружена"); render();
+    }catch(err){ toast("Ошибка чтения файла: "+err.message); }
+  };
+  r.readAsArrayBuffer(file);
+}
+
+/* ============================== НАЧАЛЬНЫЕ ДАННЫЕ (примеры) ============================== */
+function now(){ return new Date().toISOString(); }
+function seedExample(){
+  const cats = ["Ресурсы","Инструменты","Строительные материалы","Кулинария","Прочее"];
+  cats.forEach(c=> db.run("INSERT INTO categories(name,created_at) VALUES(?,?)",[c,now()]));
+  const catId = name => q("SELECT id FROM categories WHERE name=?",[name])[0].id;
+
+  const items = [
+    ["Древесина","Ресурсы","gathered","Срубленное дерево, основной строительный ресурс."],
+    ["Камень","Ресурсы","gathered","Добывается из камней и залежей."],
+    ["Волокно","Ресурсы","gathered","Собирается с растений."],
+    ["Ветки","Ресурсы","gathered","Собираются с кустов и деревьев."],
+    ["Кремень","Ресурсы","gathered","Добывается из камней, нужен для огнива и инструментов."],
+    ["Шкура","Ресурсы","gathered","Добыча с животных."],
+    ["Сырое мясо","Кулинария","gathered","Добыча с животных. Сырое — требует готовки."],
+    ["Яблоко","Кулинария","gathered","Собирается с деревьев, можно есть сырым."],
+    ["Доски","Строительные материалы","crafted","Обработанная древесина."],
+    ["Палка","Строительные материалы","crafted","Связка веток."],
+    ["Верёвка","Ресурсы","crafted","Скрученное волокно."],
+    ["Каменный топор","Инструменты","crafted","Базовый рубящий инструмент."],
+    ["Костёр","Прочее","crafted","Источник света и тепла, нужен для готовки."],
+    ["Жареное мясо","Кулинария","crafted","Приготовленное на костре мясо."],
+  ];
+  // кулинарные свойства: [сытость, эффект]
+  const foodProps = { "Сырое мясо":[0,""], "Яблоко":[5,""], "Жареное мясо":[30,"+10 здоровья, снимает голод"] };
+  items.forEach(([n,c,s,d])=>{
+    const fp=foodProps[n]||[null,""];
+    db.run("INSERT INTO items(name,category_id,source_type,description,satiety,effect,created_at) VALUES(?,?,?,?,?,?,?)",
+      [n, catId(c), s, d, fp[0], fp[1], now()]);
+  });
+
+  const itemId = name => q("SELECT id FROM items WHERE name=?",[name])[0].id;
+  function addRecipe(resultName, ings, yieldQty){
+    const rid = itemId(resultName);
+    db.run("INSERT INTO recipes(result_item_id,result_qty,created_at) VALUES(?,?,?)",[rid, yieldQty||1, now()]);
+    const recipeId = lastId();
+    ings.forEach(([n,qty])=>{
+      db.run("INSERT INTO recipe_ingredients(recipe_id,ingredient_item_id,quantity) VALUES(?,?,?)",
+        [recipeId, itemId(n), qty]);
+    });
+  }
+  addRecipe("Доски",[["Древесина",1]], 2);
+  addRecipe("Палка",[["Ветки",2]]);
+  addRecipe("Верёвка",[["Волокно",3]]);
+  addRecipe("Каменный топор",[["Палка",1],["Камень",2],["Верёвка",1]]);
+  addRecipe("Костёр",[["Камень",3],["Ветки",4],["Кремень",1]]);
+  addRecipe("Жареное мясо",[["Сырое мясо",1]]);
+}
+
+/* ============================== ХЕЛПЕРЫ ЗАПРОСОВ ============================== */
+function getCategories(){
+  return q(`SELECT c.*, (SELECT COUNT(*) FROM items i WHERE i.category_id=c.id) AS cnt FROM categories c ORDER BY c.name`);
+}
+function addCategory(name){
+  name = name.trim();
+  if(!name) throw new Error("Введите название категории");
+  if(q("SELECT id FROM categories WHERE name=?",[name]).length) throw new Error("Категория уже существует");
+  return run("INSERT INTO categories(name,created_at) VALUES(?,?)",[name,now()]);
+}
+function deleteCategory(id){
+  run("UPDATE items SET category_id=NULL WHERE category_id=?",[id]);
+  run("DELETE FROM categories WHERE id=?",[id]);
+}
+function getItems(filter){
+  filter = filter||{};
+  let sql = `SELECT i.*, c.name AS category_name
+    FROM items i LEFT JOIN categories c ON c.id=i.category_id
+    WHERE 1=1`;
+  const p=[];
+  if(filter.category){ sql+=" AND i.category_id=?"; p.push(filter.category); }
+  sql+=" ORDER BY i.name";
+  let rows=q(sql,p);
+  // поиск в JS, чтобы регистр не влиял (LOWER() в sql.js без ICU не работает для кириллицы)
+  if(filter.search){
+    const t=String(filter.search).toLowerCase();
+    rows=rows.filter(r=> String(r.name||"").toLowerCase().indexOf(t)>=0);
+  }
+  return rows;
+}
+function getItem(id){
+  return q(`SELECT i.*, c.name AS category_name FROM items i LEFT JOIN categories c ON c.id=i.category_id WHERE i.id=?`,[id])[0];
+}
+function addItem(o){
+  o.name=(o.name||"").trim();
+  if(!o.name) throw new Error("Введите название предмета");
+  if(q("SELECT id FROM items WHERE name=?",[o.name]).length) throw new Error("Предмет с таким названием уже есть");
+  const satiety = (o.satiety===""||o.satiety==null)?null:Math.max(0,parseInt(o.satiety,10)||0);
+  return run("INSERT INTO items(name,category_id,source_type,description,satiety,effect,created_at) VALUES(?,?,?,?,?,?,?)",
+    [o.name, o.category_id||null, o.source_type||"gathered", o.description||"", satiety, o.effect||"", now()]);
+}
+function updateItem(id,o){
+  o.name=(o.name||"").trim();
+  if(!o.name) throw new Error("Введите название");
+  const dup=q("SELECT id FROM items WHERE name=? AND id<>?",[o.name,id]);
+  if(dup.length) throw new Error("Предмет с таким названием уже есть");
+  const satiety = (o.satiety===""||o.satiety==null)?null:Math.max(0,parseInt(o.satiety,10)||0);
+  run("UPDATE items SET name=?,category_id=?,source_type=?,description=?,satiety=?,effect=? WHERE id=?",
+    [o.name, o.category_id||null, o.source_type||"gathered", o.description||"", satiety, o.effect||"", id]);
+}
+function deleteItem(id){
+  // удалить рецепт предмета (каскад удалит ингредиенты) и убрать его из чужих рецептов
+  const recipe=q("SELECT id FROM recipes WHERE result_item_id=?",[id])[0];
+  if(recipe){
+    run("DELETE FROM recipe_ingredients WHERE recipe_id=?",[recipe.id]);
+    run("DELETE FROM recipes WHERE id=?",[recipe.id]);
+  }
+  run("DELETE FROM recipe_ingredients WHERE ingredient_item_id=?",[id]);
+  run("DELETE FROM items WHERE id=?",[id]);
+}
+function getRecipe(resultItemId){
+  return q("SELECT * FROM recipes WHERE result_item_id=?",[resultItemId])[0]||null;
+}
+function getRecipeIngredients(recipeId){
+  return q(`SELECT ri.id, ri.quantity, i.name AS name, i.id AS item_id, i.source_type
+    FROM recipe_ingredients ri JOIN items i ON i.id=ri.ingredient_item_id
+    WHERE ri.recipe_id=? ORDER BY i.name`,[recipeId]);
+}
+function ensureRecipe(itemId){
+  let r=getRecipe(itemId);
+  if(!r){
+    run("INSERT INTO recipes(result_item_id,created_at) VALUES(?,?)",[itemId,now()]);
+    r=getRecipe(itemId);
+  }
+  return r;
+}
+function addIngredient(recipeId, ingredientItemId, qty){
+  qty=Math.max(1,parseInt(qty,10)||1);
+  if(q("SELECT id FROM recipe_ingredients WHERE recipe_id=? AND ingredient_item_id=?",[recipeId,ingredientItemId]).length)
+    throw new Error("Этот ингредиент уже в рецепте");
+  run("INSERT INTO recipe_ingredients(recipe_id,ingredient_item_id,quantity) VALUES(?,?,?)",[recipeId,ingredientItemId,qty]);
+}
+function updateIngredientQty(ingId, qty){
+  qty=Math.max(1,parseInt(qty,10)||1);
+  run("UPDATE recipe_ingredients SET quantity=? WHERE id=?",[qty,ingId]);
+}
+function updateRecipeYield(recipeId, qty){
+  qty=Math.max(1,parseInt(qty,10)||1);
+  run("UPDATE recipes SET result_qty=? WHERE id=?",[qty,recipeId]);
+}
+function removeIngredient(ingId){
+  run("DELETE FROM recipe_ingredients WHERE id=?",[ingId]);
+}
+function deleteRecipe(itemId){
+  const r=getRecipe(itemId);
+  if(!r) return;
+  run("DELETE FROM recipe_ingredients WHERE recipe_id=?",[r.id]);
+  run("DELETE FROM recipes WHERE id=?",[r.id]);
+}
+// в каких рецептах предмет участвует как ингредиент
+function getUsedInRecipes(itemId){
+  return q(`SELECT r.id AS recipe_id, r.result_item_id AS result_id, res.name AS result_name,
+    res.source_type AS result_source, ri.quantity
+    FROM recipe_ingredients ri JOIN recipes r ON r.id=ri.recipe_id
+    JOIN items res ON res.id=r.result_item_id
+    WHERE ri.ingredient_item_id=? ORDER BY res.name`,[itemId]);
+}
+// кликабельная ссылка на предмет (открывает его деталь)
+function itemLink(id, name, cls){
+  const a=el("a",{href:"#item"+id,class:"ilink"+(cls?" "+cls:"")},esc(name));
+  a.onclick=(e)=>{ e.preventDefault(); openItemDetail(id); };
+  return a;
+}
+// кулинарная категория — «Кулинария» (или «Еда» в старых базах)
+function isFoodCategoryName(name){
+  const n=String(name||"").toLowerCase();
+  return n==="кулинария"||n==="еда";
+}
+function getFoodItems(){
+  return getItems({}).filter(i=>isFoodCategoryName(i.category_name));
+}
+
+/* ============================== РАСЧЁТ ЦЕПОЧКИ КРАФТА ============================== */
+function buildTotals(itemId, count, visited){
+  visited = visited||new Set();
+  if(visited.has(itemId)) return { [itemId]: count }; // защита от цикла
+  const r=getRecipe(itemId);
+  if(!r) return { [itemId]: count }; // добываемый ресурс — лист
+  const y=Math.max(1, parseInt(r.result_qty,10)||1);   // шт. результата за 1 крафт
+  const crafts=Math.ceil(count / y);                    // сколько раз нужно крафтить
+  const next=new Set(visited); next.add(itemId);
+  const ings=q("SELECT ingredient_item_id,quantity FROM recipe_ingredients WHERE recipe_id=?",[r.id]);
+  const totals={};
+  for(const ing of ings){
+    const sub=buildTotals(ing.ingredient_item_id, ing.quantity*crafts, next);
+    for(const k in sub) totals[k]=(totals[k]||0)+sub[k];
+  }
+  return totals;
+}
+function buildTree(itemId, count, visited){
+  visited = visited||new Set();
+  const item=getItem(itemId);
+  const r=getRecipe(itemId);
+  const cycle = visited.has(itemId);
+  const y = (r && !cycle) ? Math.max(1, parseInt(r.result_qty,10)||1) : 1;
+  const crafts = (r && !cycle) ? Math.ceil(count / y) : count;
+  const node={ item, count, crafts, yield:y, cycle, raw: !r || cycle, children:[] };
+  if(r && !cycle){
+    const next=new Set(visited); next.add(itemId);
+    const ings=q("SELECT ingredient_item_id,quantity FROM recipe_ingredients WHERE recipe_id=?",[r.id]);
+    node.children=ings.map(ing=>buildTree(ing.ingredient_item_id, ing.quantity*crafts, next));
+  }
+  return node;
+}
+// как buildTree, но вычитает наличие из общего пула и возвращает null для уже собранных узлов
+// (они не показываются в дереве). pool — изменяемый остаток наличия {itemId: qty}.
+function buildPrunedTree(itemId, count, pool, visited){
+  visited=visited||new Set();
+  const item=getItem(itemId);
+  const have=Math.min(pool[itemId]||0, count);
+  if(have>0) pool[itemId]=(pool[itemId]||0)-have;
+  const left=count-have;
+  if(left<=0) return null; // уже собрано — не показываем
+  const r=getRecipe(itemId);
+  const cycle=visited.has(itemId);
+  const y=(r && !cycle)?Math.max(1, parseInt(r.result_qty,10)||1):1;
+  const crafts=(r && !cycle)?Math.ceil(left/y):left;
+  const node={ item, count:left, crafts, yield:y, cycle, raw: !r || cycle, children:[] };
+  if(r && !cycle){
+    const next=new Set(visited); next.add(itemId);
+    const ings=q("SELECT ingredient_item_id,quantity FROM recipe_ingredients WHERE recipe_id=?",[r.id]);
+    node.children=ings.map(ing=>buildPrunedTree(ing.ingredient_item_id, ing.quantity*crafts, pool, next)).filter(Boolean);
+  }
+  return node;
+}
+
+/* ============================== РЕНДЕР ВКЛАДОК ============================== */
+function render(){
+  const app=$("#app"); app.innerHTML="";
+  $$("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===state.tab));
+  if(state.tab==="items") renderItems(app);
+  else if(state.tab==="cooking") renderCooking(app);
+  else if(state.tab==="categories") renderCategories(app);
+  else if(state.tab==="add") renderAddItem(app);
+  else if(state.tab==="calc") renderCalc(app);
+}
+
+function renderItems(app){
+  app.innerHTML="";
+  const cats=getCategories();
+  const w=el("div","card");
+  const top=el("div","row");
+  const sf=el("div","field"); sf.innerHTML='<label>Поиск</label>';
+  const search=el("input",{type:"text",placeholder:"Название…",value:state.itemSearch});
+  sf.appendChild(search); top.appendChild(sf);
+  const cf=el("div","field",{style:"min-width:180px;max-width:240px"}); cf.innerHTML='<label>Категория</label>';
+  const csel=el("select");
+  csel.innerHTML='<option value="">Все</option>'+cats.map(c=>`<option value="${c.id}" ${String(state.itemCategory)===String(c.id)?"selected":""}>${esc(c.name)}</option>`).join("");
+  cf.appendChild(csel); top.appendChild(cf);
+  if(!READ_ONLY){
+    const addBtn=el("button",{class:"btn primary"},"+ Новый");
+    addBtn.onclick=()=>{ state.tab="add"; render(); };
+    top.appendChild(addBtn);
+  }
+  w.appendChild(top);
+
+  const stats=el("div","stats");
+  w.appendChild(stats);
+  const groups=el("div","");
+  w.appendChild(groups);
+
+  function fillTable(){
+    const items=getItems({search:state.itemSearch, category:state.itemCategory||null});
+    const crafted=items.filter(i=>!!getRecipe(i.id)).length;
+    const activeCat = state.itemCategory ? cats.find(c=>String(c.id)===String(state.itemCategory)) : null;
+    stats.innerHTML=`<span>Показано: <b>${items.length}</b>${activeCat?` в «${esc(activeCat.name)}»`:''}</span><span>С рецептом: <b>${crafted}</b></span><span>Категорий: <b>${cats.length}</b></span>`;
+    groups.innerHTML="";
+    if(!items.length){ groups.appendChild(el("div","empty","Ничего не найдено. Измените фильтр или добавьте предмет.")); return; }
+    // группировка по категории
+    const byCat={};
+    items.forEach(it=>{ const k=it.category_name||"Без категории"; (byCat[k]=byCat[k]||[]).push(it); });
+    const order=[];
+    cats.forEach(c=>{ if(byCat[c.name]) order.push([c.name, byCat[c.name]]); });
+    if(byCat["Без категории"]) order.push(["Без категории", byCat["Без категории"]]);
+    Object.keys(byCat).forEach(k=>{ if(!order.find(o=>o[0]===k)) order.push([k,byCat[k]]); });
+    order.forEach(([name,list])=>{
+      const g=el("div","cat-group");
+      g.appendChild(el("div","cat-head",`${esc(name)} <span class="cnt">${list.length}</span>`));
+      const rows=el("div","irows");
+      list.forEach(it=>{
+        const rec=getRecipe(it.id);
+        const row=el("div","irow");
+        row.appendChild(itemLink(it.id, it.name));
+        row.appendChild(el("span",`badge ${it.source_type}`,SOURCE_LABELS[it.source_type]||it.source_type));
+        row.appendChild(rec?el("span","badge recipe","рецепт"):el("span","badge none","—"));
+        rows.appendChild(row);
+      });
+      g.appendChild(rows);
+      groups.appendChild(g);
+    });
+  }
+
+  search.addEventListener("input",()=>{ state.itemSearch=search.value.trim(); fillTable(); });
+  csel.addEventListener("change",()=>{ state.itemCategory=csel.value?parseInt(csel.value,10):null; fillTable(); });
+
+  fillTable();
+  app.appendChild(w);
+}
+
+function renderCooking(app){
+  app.innerHTML="";
+  const w=el("div","card");
+  w.appendChild(el("h2","","Кулинария"));
+  w.appendChild(el("p","hint","Предметы категории «Кулинария» с пищевыми свойствами. Клик по названию открывает деталь."));
+  const top=el("div","row");
+  const addBtn=el("button",{class:"btn primary"},"+ Добавить еду");
+  addBtn.onclick=()=>{ state.tab="add"; render(); };
+  top.appendChild(addBtn);
+  w.appendChild(top);
+  const stats=el("div","stats");
+  w.appendChild(stats);
+  const wrap=el("div","tablewrap");
+  w.appendChild(wrap);
+
+  function fill(){
+    const items=getFoodItems();
+    stats.innerHTML=`<span>Блюд: <b>${items.length}</b></span>`;
+    wrap.innerHTML="";
+    if(!items.length){
+      wrap.appendChild(el("div","empty","Нет предметов в категории «Кулинария». Создайте категорию «Кулинария» и добавьте туда еду, либо сбросьте базу к примерам."));
+      return;
+    }
+    const tbl=el("table");
+    tbl.innerHTML=`<thead><tr><th>Название</th><th>Источник</th><th>Сытость</th><th>Эффект</th><th>Рецепт</th></tr></thead>`;
+    const tb=el("tbody");
+    items.forEach(it=>{
+      const rec=getRecipe(it.id);
+      const tr=el("tr");
+      const tdN=el("td"); tdN.appendChild(itemLink(it.id, it.name));
+      const tdS=el("td"); tdS.innerHTML=`<span class="badge ${it.source_type}">${SOURCE_LABELS[it.source_type]||it.source_type}</span>`;
+      const tdH=el("td"); tdH.innerHTML = it.satiety!=null?`<b>${it.satiety}</b>`:'<span class="muted">—</span>';
+      const tdE=el("td"); tdE.innerHTML = it.effect?esc(it.effect):'<span class="muted">—</span>';
+      const tdR=el("td"); tdR.innerHTML = rec?'<span class="badge recipe">есть</span>':'<span class="badge none">нет</span>';
+      tr.appendChild(tdN); tr.appendChild(tdS); tr.appendChild(tdH); tr.appendChild(tdE); tr.appendChild(tdR);
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    wrap.appendChild(tbl);
+  }
+  fill();
+  app.appendChild(w);
+}
+
+function renderCategories(app){
+  app.innerHTML="";
+  const w=el("div","card");
+  w.appendChild(el("h2","","Категории"));
+  if(!READ_ONLY){
+    const form=el("div","row");
+    const f=el("div","field"); f.innerHTML='<label>Новая категория</label>';
+    const inp=el("input",{type:"text",placeholder:"Напр.: Оружие, Броня…"});
+    f.appendChild(inp);
+    const btn=el("button",{class:"btn primary"},"Добавить категорию");
+    btn.onclick=()=>{ try{ addCategory(inp.value); inp.value=""; toast("Категория добавлена"); renderCategories(app); }
+      catch(e){ toast(e.message); } };
+    form.appendChild(f); form.appendChild(btn);
+    w.appendChild(form);
+  }
+
+  const cats=getCategories();
+  if(!cats.length){ w.appendChild(el("div","empty","Категорий пока нет.")); app.appendChild(w); return; }
+  const wrap=el("div","tablewrap");
+  const tbl=el("table"); tbl.innerHTML=`<thead><tr><th>Название</th><th>Предметов</th><th></th></tr></thead>`;
+  const tb=el("tbody");
+  cats.forEach(c=>{
+    const tr=el("tr");
+    tr.innerHTML=`<td>${esc(c.name)}</td><td>${c.cnt}</td><td></td>`;
+    const delTd=tr.lastElementChild;
+    if(!READ_ONLY){
+      const dbtn=el("button",{class:"btn danger small"},"Удалить");
+      dbtn.onclick=(e)=>{ e.stopPropagation();
+        if(c.cnt>0 && !confirm(`В категории «${c.name}» ${c.cnt} предмет(ов). Удалить категорию? Предметы станут «Без категории».`)) return;
+        if(c.cnt===0 && !confirm(`Удалить категорию «${c.name}»?`)) return;
+        deleteCategory(c.id); toast("Категория удалена"); renderCategories(app);
+      };
+      delTd.appendChild(dbtn);
+    }
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); wrap.appendChild(tbl); w.appendChild(wrap);
+  app.appendChild(w);
+}
+
+function renderAddItem(app){
+  app.innerHTML="";
+  const w=el("div","card");
+  w.appendChild(el("h2","","Добавить предмет"));
+  const cats=getCategories();
+  const catOpts='<option value="">Все</option>'+cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  const f=el("div","detail-grid");
+  const left=el("div","");
+  left.innerHTML=`
+    <div class="field"><label>Название *</label><input id="f_name" type="text" placeholder="Напр.: Железный слиток"></div>
+    <div class="field" style="margin-top:10px"><label>Категория</label>
+      <select id="f_cat"><option value="">— Без категории —</option>${cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+      <div class="hint"><a href="#" id="add_cat_inline">+ добавить новую категорию</a></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>Источник</label>
+      <select id="f_src">
+        <option value="gathered">Добывается</option>
+        <option value="crafted">Создаётся</option>
+        <option value="both">Добывается и создаётся</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top:10px"><label>Описание</label><textarea id="f_desc" placeholder="Где добывается / для чего используется…"></textarea></div>
+    <div class="field" style="margin-top:10px"><label>Сытость (для еды)</label><input id="f_sat" type="number" min="0" placeholder="напр.: 30"></div>
+    <div class="field" style="margin-top:10px"><label>Эффект / бафф</label><input id="f_eff" type="text" placeholder="напр.: +10 здоровья"></div>
+    <hr style="border-color:var(--border);margin:14px 0">
+    <h3 style="color:var(--accent);margin:0 0 4px">Рецепт (ингредиенты)</h3>
+    <p class="hint" style="margin:0 0 8px">Необязательно. Ингредиенты выбираются из существующих предметов — можно отфильтровать по категории и найти по названию.</p>
+    <div id="ing_list"></div>
+    <div class="row" style="margin-top:8px;align-items:flex-end">
+      <div class="field" style="max-width:200px"><label>Категория</label>
+        <select id="ing_cat">${catOpts}</select></div>
+      <div class="field" style="flex:1;min-width:200px"><label>Ингредиент</label>
+        <div class="combo"><input id="ing_search" type="text" placeholder="Начните вводить название…"><div class="combo-list" id="ing_combo"></div></div></div>
+      <div class="field" style="max-width:90px"><label>Кол-во</label><input id="ing_qty" type="number" min="1" value="1"></div>
+      <button class="btn primary" id="ing_add">+ Добавить</button>
+    </div>
+    <div style="margin-top:14px"><button class="btn primary" id="f_save">Сохранить предмет</button>
+    <button class="btn ghost" id="f_cancel">Отмена</button></div>`;
+  f.appendChild(left);
+  const right=el("div","hint","");
+  right.innerHTML=`<div class="card" style="background:var(--bg)">
+    <h2 style="font-size:1rem">Подсказка</h2>
+    <p>Предметы с источником «Добывается» — это <b>сырьё</b> (листья цепочки крафта).</p>
+    <p>Если добавить ингредиенты — при сохранении сразу создастся <b>рецепт</b> предмета.</p>
+    <p>Ингредиенты можно выбрать <b>по категории</b> (выпадающий список) или найти по названию.</p></div>`;
+  f.appendChild(right);
+  w.appendChild(f);
+  app.appendChild(w);
+
+  // временный список ингредиентов (предмет ещё не сохранён)
+  let tempIngs=[];
+  let chosenIng=null;
+
+  function renderIngList(){
+    const box=$("#ing_list"); box.innerHTML="";
+    if(!tempIngs.length){ box.appendChild(el("div","muted","Ингредиенты не добавлены.")); return; }
+    tempIngs.forEach((ing,idx)=>{
+      const row=el("div","ing-row");
+      const name=el("span","name",`${esc(ing.name)} <span class="badge ${ing.source_type}" style="font-size:.65rem">${SOURCE_LABELS[ing.source_type]||ing.source_type}</span>`);
+      row.appendChild(name);
+      row.appendChild(el("span","muted","×"));
+      const qInp=el("input",{type:"number",min:"1",value:String(ing.qty)});
+      qInp.onchange=()=>{ ing.qty=Math.max(1,parseInt(qInp.value,10)||1); };
+      const qWrap=el("div",""); qWrap.appendChild(qInp); row.appendChild(qWrap);
+      const rm=el("button",{class:"btn danger small"},"✕");
+      rm.onclick=()=>{ tempIngs.splice(idx,1); renderIngList(); };
+      row.appendChild(rm);
+      box.appendChild(row);
+    });
+  }
+
+  function refreshIngCombo(){
+    const catVal=$("#ing_cat").value;
+    const term=($("#ing_search").value||"").trim().toLowerCase();
+    const addedIds=new Set(tempIngs.map(i=>i.itemId));
+    const all=getItems({}).filter(i=> !addedIds.has(i.id));
+    const filtered=all.filter(i=>
+      (!catVal || String(i.category_id)===String(catVal)) &&
+      (!term || i.name.toLowerCase().indexOf(term)>=0)
+    ).slice(0,40);
+    const list=$("#ing_combo");
+    list.innerHTML="";
+    if(!filtered.length){ list.innerHTML='<div class="combo-item muted">Ничего не найдено</div>'; }
+    filtered.forEach(i=>{
+      const it=el("div","combo-item",`<div>${esc(i.name)}</div><div class="sub">${i.category_name||"Без категории"} · ${SOURCE_LABELS[i.source_type]}</div>`);
+      it.onclick=()=>{ chosenIng=i.id; $("#ing_search").value=i.name; list.classList.remove("show"); };
+      list.appendChild(it);
+    });
+    list.classList.add("show");
+  }
+
+  $("#ing_cat").addEventListener("change",refreshIngCombo);
+  $("#ing_search").addEventListener("focus",refreshIngCombo);
+  $("#ing_search").addEventListener("input",refreshIngCombo);
+  $("#ing_search").addEventListener("blur",()=>setTimeout(()=>{ const l=$("#ing_combo"); if(l) l.classList.remove("show"); },180));
+  $("#ing_add").onclick=()=>{
+    if(chosenIng==null){ toast("Выберите предмет из списка под полем «Ингредиент»"); return; }
+    const it=getItem(chosenIng);
+    if(!it){ toast("Предмет не найден"); return; }
+    if(tempIngs.some(x=>x.itemId===chosenIng)){ toast("Этот ингредиент уже в рецепте"); return; }
+    const qty=Math.max(1,parseInt($("#ing_qty").value,10)||1);
+    tempIngs.push({itemId:chosenIng, name:it.name, source_type:it.source_type, qty});
+    chosenIng=null; $("#ing_search").value=""; $("#ing_qty").value="1";
+    renderIngList();
+    toast("Ингредиент добавлен в рецепт");
+  };
+  renderIngList();
+
+  $("#f_cancel").onclick=()=>{ state.tab="items"; render(); };
+  $("#add_cat_inline").onclick=(e)=>{ e.preventDefault();
+    const name=prompt("Название новой категории:");
+    if(!name) return;
+    try{ addCategory(name); toast("Категория добавлена"); renderAddItem(app); }
+    catch(err){ toast(err.message); }
+  };
+  $("#f_save").onclick=()=>{
+    let id;
+    try{
+      id=addItem({
+        name:$("#f_name").value,
+        category_id:$("#f_cat").value||null,
+        source_type:$("#f_src").value,
+        description:$("#f_desc").value,
+        satiety:$("#f_sat").value,
+        effect:$("#f_eff").value
+      });
+    }catch(e){ toast(e.message); return; }
+    // сохраняем рецепт, если есть ингредиенты
+    if(tempIngs.length){
+      try{
+        const recipe=ensureRecipe(id);
+        tempIngs.forEach(ing=>{
+          try{ addIngredient(recipe.id, ing.itemId, ing.qty); }
+          catch(e){ console.warn("ингредиент не добавлен:", ing.name, e.message); }
+        });
+      }catch(e){ toast("Предмет сохранён, но рецепт не создан: "+e.message); }
+    }
+    toast("Предмет добавлен");
+    state.currentItem=id; state.tab="items"; render();
+    openItemDetail(id);
+  };
+}
+
+/* ============================== ДЕТАЛЬ ПРЕДМЕТА + РЕЦЕПТ ============================== */
+function openItemDetail(id){
+  const item=getItem(id);
+  if(!item){ toast("Предмет не найден"); return; }
+  state.currentItem=id;
+  const cats=getCategories();
+  const m=$("#modal"); m.innerHTML="";
+  const close=()=>{ $("#modal-bg").classList.remove("show"); if(state.tab==="items") render(); };
+
+  const head=el("div","",`<h3>${esc(item.name)}</h3>`);
+  const editBtn=el("button",{class:"btn small",style:"float:right"},"Редактировать");
+  if(!READ_ONLY) head.appendChild(editBtn);
+  m.appendChild(head);
+
+  const isFood=isFoodCategoryName(item.category_name);
+  const info=el("div","");
+  info.innerHTML=`<div class="kv">
+    <span><span class="k">Категория:</span> ${item.category_name?esc(item.category_name):'<span class="muted">—</span>'}${isFood?' <span class="tag tag-food">еда</span>':''}</span>
+    <span><span class="k">Источник:</span> <span class="badge ${item.source_type}">${SOURCE_LABELS[item.source_type]}</span></span>
+    ${item.satiety!=null?`<span><span class="k">Сытость:</span> <b>${item.satiety}</b></span>`:''}
+    ${item.effect?`<span><span class="k">Эффект:</span> ${esc(item.effect)}</span>`:''}
+  </div>
+  <p style="margin:6px 0 0">${item.description?esc(item.description):'<span class="muted">без описания</span>'}</p>`;
+  m.appendChild(info);
+
+  // в каких рецептах участвует как ингредиент
+  const usedBox=el("div","");
+  usedBox.appendChild(el("div","sec","Участвует в рецептах"));
+  const usedIn=getUsedInRecipes(id);
+  if(usedIn.length){
+    usedIn.forEach(u=>{
+      const r=el("div","used-item");
+      r.appendChild(el("span","q",`× ${u.quantity}`));
+      r.appendChild(el("span","muted","→"));
+      r.appendChild(itemLink(u.result_id, u.result_name));
+      usedBox.appendChild(r);
+    });
+  }else{
+    usedBox.appendChild(el("div","muted","Не используется как ингредиент ни в одном рецепте."));
+  }
+  m.appendChild(usedBox);
+
+  const recBox=el("div","");
+  m.appendChild(recBox);
+
+  function renderRecipePart(){
+    recBox.innerHTML=`<hr style="border-color:var(--border);margin:14px 0"><h3 style="color:var(--accent)">Рецепт создания</h3>`;
+    const recipe=getRecipe(id);
+    if(!recipe){
+      recBox.innerHTML+=`<p class="muted">У предмета нет рецепта — он считается добываемым ресурсом (или просто не имеет рецепта).</p>`;
+      if(!READ_ONLY){
+        const addB=el("button",{class:"btn primary"},"Создать рецепт");
+        addB.onclick=()=>{ ensureRecipe(id); renderRecipePart(); };
+        recBox.appendChild(addB);
+      }
+    }else{
+      const ings=getRecipeIngredients(recipe.id);
+      recBox.innerHTML+=`<p class="hint">Ингредиенты выбираются только из существующих предметов.</p>`;
+      const yf=el("div","field",{style:"margin-top:10px;max-width:260px"});
+      if(READ_ONLY){
+        yf.innerHTML=`<label>Выход за 1 крафт (шт. результата)</label><div><b>${recipe.result_qty||1}</b></div>`;
+      }else{
+        yf.innerHTML='<label>Выход за 1 крафт (шт. результата)</label>';
+        const yInp=el("input",{type:"number",min:"1",value:String(recipe.result_qty||1)});
+        yInp.onchange=()=>{ updateRecipeYield(recipe.id, yInp.value); toast("Выход обновлён"); renderRecipePart(); };
+        yf.appendChild(yInp);
+      }
+      recBox.appendChild(yf);
+      const listWrap=el("div","");
+      if(ings.length){
+        ings.forEach(ing=>{
+          const row=el("div","ing-row");
+          const name=el("span","name");
+          name.appendChild(itemLink(ing.item_id, ing.name));
+          name.appendChild(el("span",`badge ${ing.source_type}`,SOURCE_LABELS[ing.source_type]));
+          row.appendChild(name);
+          if(READ_ONLY){
+            row.appendChild(el("span","muted","× "+ing.quantity));
+          }else{
+            const qInp=el("input",{type:"number",min:"1",value:ing.quantity});
+            qInp.onchange=()=>{ updateIngredientQty(ing.id, qInp.value); toast("Количество обновлено"); };
+            const rm=el("button",{class:"btn danger small"},"✕");
+            rm.onclick=()=>{ removeIngredient(ing.id); renderRecipePart(); };
+            row.appendChild(el("span","muted","×"));
+            const qWrap=el("div",""); qWrap.appendChild(qInp); row.appendChild(qWrap);
+            row.appendChild(rm);
+          }
+          listWrap.appendChild(row);
+        });
+      }else{
+        listWrap.appendChild(el("div","muted", READ_ONLY?"Ингредиентов нет.":"Ингредиентов пока нет — добавьте ниже."));
+      }
+      recBox.appendChild(listWrap);
+
+      if(!READ_ONLY){
+      // форма добавления ингредиента с поиском
+      const addForm=el("div","",`<div style="margin-top:10px"><b>Добавить ингредиент</b></div>`);
+      const comboWrap=el("div","combo",{style:"margin-top:6px"});
+      const searchInp=el("input",{type:"text",placeholder:"Начните вводить название существующего предмета…"});
+      const list=el("div","combo-list");
+      const qtyInp=el("input",{type:"number",min:"1",value:"1",style:"width:80px;margin-top:8px"});
+      const addBtn=el("button",{class:"btn primary",style:"margin-top:8px;margin-left:8px"},"Добавить");
+      const catSel=el("select");
+      catSel.innerHTML='<option value="">Все категории</option>'+cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+      let chosen=null;
+
+      function refreshList(){
+        const term=searchInp.value.trim().toLowerCase();
+        const catVal=catSel.value;
+        const addedIds=new Set(getRecipeIngredients(recipe.id).map(i=>i.item_id));
+        const all=getItems({}).filter(i=>i.id!==id && !addedIds.has(i.id)); // нельзя добавить себя и уже добавленные
+        const filtered=all.filter(i=>
+          (!catVal || String(i.category_id)===String(catVal)) &&
+          (!term || i.name.toLowerCase().indexOf(term)>=0)
+        ).slice(0,40);
+        list.innerHTML="";
+        if(!filtered.length){
+          list.innerHTML='<div class="combo-item muted">Ничего не найдено</div>';
+        }
+        filtered.forEach(i=>{
+          const it=el("div","combo-item",`<div>${esc(i.name)}</div><div class="sub">${i.category_name||"Без категории"} · ${SOURCE_LABELS[i.source_type]}</div>`);
+          it.onclick=()=>{
+            chosen=i.id; searchInp.value=i.name;
+            list.classList.remove("show");
+          };
+          list.appendChild(it);
+        });
+        list.classList.add("show");
+      }
+      searchInp.onfocus=refreshList;
+      searchInp.oninput=refreshList;
+      catSel.addEventListener("change",refreshList);
+      searchInp.addEventListener("blur",()=>setTimeout(()=>list.classList.remove("show"),180));
+      addBtn.onclick=()=>{
+        if(!chosen){ toast("Выберите предмет из списка"); return; }
+        try{ addIngredient(recipe.id, chosen, qtyInp.value); toast("Ингредиент добавлен"); chosen=null; searchInp.value=""; renderRecipePart(); }
+        catch(e){ toast(e.message); }
+      };
+      const row=el("div","row");
+      const f1=el("div","field"); f1.appendChild(searchInp);
+      row.appendChild(f1);
+      recBox.appendChild(addForm);
+      const cf=el("div","field",{style:"max-width:220px;margin-top:8px"}); cf.innerHTML='<label>Категория ингредиента</label>'; cf.appendChild(catSel);
+      addForm.appendChild(cf);
+      comboWrap.appendChild(searchInp); comboWrap.appendChild(list);
+      addForm.appendChild(comboWrap);
+      const qrow=el("div","row",{style:"margin-top:8px"});
+      const qf=el("div","field"); qf.innerHTML='<label>Количество</label>'; qf.appendChild(qtyInp);
+      qrow.appendChild(qf); qrow.appendChild(addBtn);
+      addForm.appendChild(qrow);
+
+      const delRec=el("button",{class:"btn danger small",style:"margin-top:14px"},"Удалить рецепт");
+      delRec.onclick=()=>{ if(confirm("Удалить рецепт? Ингредиенты будут удалены.")){ deleteRecipe(id); renderRecipePart(); } };
+      recBox.appendChild(delRec);
+      }
+    }
+
+    // дерево цепочки для 1 шт
+    recBox.appendChild(el("div","",`<h3 style="color:var(--accent);margin-top:18px">Цепочка создания (1 шт)</h3>`));
+    const tree=buildTree(id,1);
+    const treeBox=el("div","tree");
+    treeBox.appendChild(renderTreeNode(tree,0));
+    recBox.appendChild(treeBox);
+  }
+
+  function renderTreeNode(node,depth){
+    const li=el("li");
+    const cls=node.raw?"raw":"";
+    const qtyTxt=`× ${node.count}`+((!node.raw && !node.cycle && node.yield>1)?` <span class="muted" style="font-size:.8rem">(${node.crafts} крафт × ${node.yield} = ${node.crafts*node.yield})</span>`:'');
+    const nameSpan=el("span",{class:cls});
+    nameSpan.appendChild(itemLink(node.item.id, node.item.name));
+    if(node.cycle) nameSpan.appendChild(el("span","muted"," ⚠️цикл"));
+    li.appendChild(nameSpan);
+    const qty=el("span","qty"); qty.innerHTML=qtyTxt; li.appendChild(qty);
+    if(node.raw && !node.cycle){ const b=el("span","badge gathered"); b.style.fontSize=".65rem"; b.textContent="сырьё"; li.appendChild(b); }
+    if(node.children && node.children.length){
+      const ul=el("ul");
+      node.children.forEach(c=>ul.appendChild(renderTreeNode(c,depth+1)));
+      li.appendChild(ul);
+    }
+    return li;
+  }
+
+  // форма редактирования предмета
+  editBtn.onclick=()=>{
+    m.innerHTML="";
+    m.appendChild(el("h3","","Редактировать предмет"));
+    const ff=el("div","");
+    ff.innerHTML=`
+      <div class="field"><label>Название *</label><input id="e_name" value="${esc(item.name)}"></div>
+      <div class="field" style="margin-top:10px"><label>Категория</label>
+        <select id="e_cat"><option value="">— Без категории —</option>${cats.map(c=>`<option value="${c.id}" ${c.id===item.category_id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+      <div class="field" style="margin-top:10px"><label>Источник</label>
+        <select id="e_src">
+          <option value="gathered" ${item.source_type==="gathered"?"selected":""}>Добывается</option>
+          <option value="crafted" ${item.source_type==="crafted"?"selected":""}>Создаётся</option>
+          <option value="both" ${item.source_type==="both"?"selected":""}>Добывается и создаётся</option>
+        </select></div>
+      <div class="field" style="margin-top:10px"><label>Описание</label><textarea id="e_desc">${esc(item.description)}</textarea></div>
+      <div class="field" style="margin-top:10px"><label>Сытость (для еды)</label><input id="e_sat" type="number" min="0" value="${item.satiety==null?'':item.satiety}" placeholder="напр.: 30"></div>
+      <div class="field" style="margin-top:10px"><label>Эффект / бафф</label><input id="e_eff" type="text" value="${esc(item.effect||'')}" placeholder="напр.: +10 здоровья"></div>
+      <div style="margin-top:14px"><button class="btn primary" id="e_save">Сохранить</button>
+      <button class="btn ghost" id="e_cancel">Отмена</button>
+      <button class="btn danger" id="e_del" style="margin-left:8px">Удалить предмет</button></div>`;
+    m.appendChild(ff);
+    $("#e_cancel").onclick=()=>{ openItemDetail(id); };
+    $("#e_save").onclick=()=>{
+      try{
+        updateItem(id,{
+          name:$("#e_name").value,
+          category_id:$("#e_cat").value||null,
+          source_type:$("#e_src").value,
+          description:$("#e_desc").value,
+          satiety:$("#e_sat").value,
+          effect:$("#e_eff").value
+        });
+        toast("Предмет обновлён");
+        openItemDetail(id);
+      }catch(e){ toast(e.message); }
+    };
+    $("#e_del").onclick=()=>{
+      const usedIn=q(`SELECT i.name FROM recipe_ingredients ri JOIN items i ON i.id=ri.ingredient_item_id
+                      JOIN recipes r ON r.id=ri.recipe_id JOIN items res ON res.id=r.result_item_id
+                      WHERE ri.ingredient_item_id=?`,[id]);
+      let msg=`Удалить предмет «${item.name}»?`;
+      if(usedIn.length) msg+=`\nОн используется как ингредиент в: ${usedIn.map(u=>u.name).join(", ")}. Эти ингредиенты будут удалены из рецептов.`;
+      if(!confirm(msg)) return;
+      deleteItem(id); toast("Предмет удалён"); close();
+    };
+  };
+
+  renderRecipePart();
+
+  const foot=el("div","",`<div style="margin-top:18px;text-align:right">
+    <button class="btn ghost" id="m_close">Закрыть</button></div>`);
+  m.appendChild(foot);
+  $("#m_close").onclick=close;
+  $("#modal-bg").classList.add("show");
+}
+
+/* ============================== КАЛЬКУЛЯТОР КРАФТА ============================== */
+function renderCalc(app){
+  const w=el("div","card");
+  w.appendChild(el("h2","","Калькулятор крафта"));
+  w.appendChild(el("p","hint","Добавьте предметы, которые нужно скрафтить, и отметьте, что уже есть в наличии, — калькулятор посчитает, какое сырьё осталось собрать."));
+
+  const items=getItems({});
+  if(!state.calcRows) state.calcRows = [{itemId: state.currentItem||0, qty:1}];
+  if(!state.haveRows) state.haveRows = [];
+
+  function itemOpts(selVal){
+    return '<option value="">— предмет —</option>'+items.map(i=>`<option value="${i.id}" ${String(selVal)===String(i.id)?"selected":""}>${esc(i.name)}${i.category_name?" ("+esc(i.category_name)+")":""}</option>`).join("");
+  }
+
+  w.appendChild(el("h3",{style:"margin:14px 0 6px"},"Что нужно скрафтить"));
+  const desWrap=el("div","");
+  w.appendChild(desWrap);
+  function renderDes(){
+    desWrap.innerHTML="";
+    state.calcRows.forEach((row,idx)=>{
+      const r=el("div","row");
+      const f=el("div",{class:"field",style:"flex:1;min-width:200px"});
+      const sel=el("select");
+      sel.innerHTML=itemOpts(row.itemId);
+      sel.onchange=()=>{ row.itemId=parseInt(sel.value,10)||0; };
+      f.appendChild(sel);
+      const qf=el("div",{class:"field",style:"max-width:110px"});
+      const q=el("input",{type:"number",min:"1",value:String(row.qty)});
+      q.oninput=()=>{ row.qty=Math.max(1,parseInt(q.value,10)||1); };
+      qf.appendChild(q);
+      const rm=el("button",{class:"btn danger small"},"✕");
+      rm.onclick=()=>{ state.calcRows.splice(idx,1); renderDes(); };
+      r.appendChild(f); r.appendChild(qf); r.appendChild(rm);
+      desWrap.appendChild(r);
+    });
+  }
+  renderDes();
+  const addDes=el("button",{class:"btn ghost",style:"margin-top:8px"},"+ Добавить предмет");
+  addDes.onclick=()=>{ state.calcRows.push({itemId:0, qty:1}); renderDes(); };
+  w.appendChild(addDes);
+
+  w.appendChild(el("h3",{style:"margin:18px 0 6px"},"Уже есть (собранное сырьё / готовые предметы)"));
+  const haveWrap=el("div","");
+  w.appendChild(haveWrap);
+  function renderHave(){
+    haveWrap.innerHTML="";
+    if(!state.haveRows.length){ haveWrap.appendChild(el("div","muted","Ничего не отмечено — расчёт ведётся с нуля.")); }
+    state.haveRows.forEach((row,idx)=>{
+      const r=el("div","row");
+      const f=el("div",{class:"field",style:"flex:1;min-width:200px"});
+      const sel=el("select");
+      sel.innerHTML=itemOpts(row.itemId);
+      sel.onchange=()=>{ row.itemId=parseInt(sel.value,10)||0; };
+      f.appendChild(sel);
+      const qf=el("div",{class:"field",style:"max-width:110px"});
+      const q=el("input",{type:"number",min:"0",value:String(row.qty)});
+      q.oninput=()=>{ row.qty=Math.max(0,parseInt(q.value,10)||0); };
+      qf.appendChild(q);
+      const rm=el("button",{class:"btn danger small"},"✕");
+      rm.onclick=()=>{ state.haveRows.splice(idx,1); renderHave(); };
+      r.appendChild(f); r.appendChild(qf); r.appendChild(rm);
+      haveWrap.appendChild(r);
+    });
+  }
+  renderHave();
+  const addHave=el("button",{class:"btn ghost",style:"margin-top:8px"},"+ Добавить");
+  addHave.onclick=()=>{ state.haveRows.push({itemId:0, qty:1}); renderHave(); };
+  w.appendChild(addHave);
+
+  const btn=el("button",{class:"btn primary",id:"calc_go",style:"margin-top:14px"},"Рассчитать");
+  w.appendChild(btn);
+  const out=el("div",{class:"calc-result",id:"calc_out",style:"display:none"});
+  w.appendChild(out);
+
+  function doCalc(){
+    out.style.display="block";
+    const desired = state.calcRows.filter(r=>r.itemId>0 && r.qty>0);
+    const haves = state.haveRows.filter(r=>r.itemId>0 && r.qty>0);
+    if(!desired.length){ out.innerHTML='<p class="muted">Выберите хотя бы один предмет для крафта.</p>'; return; }
+
+    // суммарные потребности и наличия по id предмета
+    const need={}; desired.forEach(r=> need[r.itemId]=(need[r.itemId]||0)+r.qty);
+    const have0={}; haves.forEach(r=> have0[r.itemId]=(have0[r.itemId]||0)+r.qty);
+
+    // прямое покрытие нужд наличием того же предмета
+    const perItem = Object.keys(need).map(k=>{
+      const id=parseInt(k,10); const n=need[k]; const h=have0[k]||0;
+      return {id, need:n, have:h, left:Math.max(0,n-h), leftover:Math.max(0,h-n)};
+    });
+
+    function addRaw(map, itemId, qty){
+      const sub=buildTotals(itemId, qty);
+      for(const k in sub) map[k]=(map[k]||0)+sub[k];
+    }
+    const rawNeeded={};
+    perItem.forEach(p=>{ if(p.left>0) addRaw(rawNeeded, p.id, p.left); });
+    const rawHave={};
+    perItem.forEach(p=>{ if(p.leftover>0) addRaw(rawHave, p.id, p.leftover); });
+    Object.keys(have0).forEach(k=>{ if(!need[k]) addRaw(rawHave, parseInt(k,10), have0[k]); });
+
+    // к сбору = нужно − покрыто наличием
+    const rawNet={};
+    for(const k in rawNeeded) rawNet[k]=Math.max(0, rawNeeded[k]-(rawHave[k]||0));
+
+    const gatherEntries=Object.entries(rawNet).filter(([k,v])=>v>0)
+      .map(([k,v])=>({item:getItem(parseInt(k,10)),qty:v})).filter(e=>e.item).sort((a,b)=>b.qty-a.qty);
+    const totalGather=gatherEntries.reduce((s,e)=>s+e.qty,0);
+    const haveEntries=Object.entries(rawHave).filter(([k,v])=>v>0)
+      .map(([k,v])=>({item:getItem(parseInt(k,10)),qty:v})).filter(e=>e.item).sort((a,b)=>b.qty-a.qty);
+    const totalHave=haveEntries.reduce((s,e)=>s+e.qty,0);
+
+    let html=`<h3>Итог</h3>`;
+    html+=`<div class="stats"><span>Видов сырья к сбору: <b>${gatherEntries.length}</b></span><span>Всего собрать: <b>${totalGather}</b></span>${totalHave>0?`<span>Покрыто наличием: <b>${totalHave}</b></span>`:''}</div>`;
+    if(gatherEntries.length){
+      html+=`<h4 style="margin:12px 0 6px">Нужно собрать</h4><div class="raw-list">`;
+      gatherEntries.forEach(e=> html+=`<div class="raw-item"><span class="n">${esc(e.item.name)}</span><span class="q">× ${e.qty}</span></div>`);
+      html+=`</div>`;
+    }else{
+      html+=`<p class="muted">Собирать ничего не нужно — имеющихся предметов и сырья достаточно.</p>`;
+    }
+    if(haveEntries.length){
+      html+=`<h4 style="margin:14px 0 6px">Уже учтено в наличии</h4><div class="raw-list">`;
+      haveEntries.forEach(e=> html+=`<div class="raw-item"><span class="n">${esc(e.item.name)}</span><span class="q">× ${e.qty}</span></div>`);
+      html+=`</div>`;
+    }
+    html+=`<h4 style="margin:18px 0 6px">Цепочки по предметам</h4>`;
+    out.innerHTML=html;
+    const pool={}; Object.keys(have0).forEach(k=> pool[k]=have0[k]);
+    perItem.forEach(p=>{
+      const item=getItem(p.id); if(!item) return;
+      const box=el("div",{style:"margin-top:10px"});
+      const head=el("span","",`<b></b>`);
+      head.querySelector("b").appendChild(itemLink(p.id, item.name));
+      head.appendChild(document.createTextNode(` — нужно ${p.need}`+(p.have>0?` · есть ${p.have}`:'')));
+      if(p.left>0) head.appendChild(document.createTextNode(` · скрафтить ${p.left}`));
+      else head.appendChild(el("span","muted"," · полностью покрыто наличием"));
+      box.appendChild(head);
+      if(p.left>0){
+        const tree=buildPrunedTree(p.id, p.need, pool);
+        const tb=el("div","tree");
+        if(tree) tb.appendChild(renderCalcNode(tree));
+        box.appendChild(tb);
+      }
+      out.appendChild(box);
+    });
+  }
+  function renderCalcNode(node){
+    const li=el("li");
+    const cls=node.raw?"raw":"";
+    const qtyTxt=`× ${node.count}`+((!node.raw && !node.cycle && node.yield>1)?` <span class="muted" style="font-size:.8rem">(${node.crafts} крафт × ${node.yield} = ${node.crafts*node.yield})</span>`:'');
+    const nameSpan=el("span",{class:cls});
+    nameSpan.appendChild(itemLink(node.item.id, node.item.name));
+    if(node.cycle) nameSpan.appendChild(el("span","muted"," ⚠️цикл"));
+    li.appendChild(nameSpan);
+    const qty=el("span","qty"); qty.innerHTML=qtyTxt; li.appendChild(qty);
+    if(node.raw && !node.cycle){ const b=el("span","badge gathered"); b.style.fontSize=".65rem"; b.textContent="сырьё"; li.appendChild(b); }
+    if(node.children && node.children.length){
+      const ul=el("ul");
+      node.children.forEach(c=>ul.appendChild(renderCalcNode(c)));
+      li.appendChild(ul);
+    }
+    return li;
+  }
+  btn.onclick=doCalc;
+  app.appendChild(w);
+
+  const io=el("div","card");
+  io.innerHTML=`<h2>${READ_ONLY?"Экспорт базы":"Экспорт / импорт базы"}</h2>
+    <p class="hint">Резервная копия всей базы SQLite (.sqlite)${READ_ONLY?" — скачать копию базы для переноса.":" или загрузка ранее сохранённой."}</p>
+    <div class="row">
+      <button class="btn" id="exp_db">Экспорт .sqlite</button>
+      ${READ_ONLY?"":'<button class="btn ghost" id="imp_db">Импорт .sqlite</button><button class="btn danger" id="reset_db" style="margin-left:auto">Сбросить к примерам</button>'}
+    </div>`;
+  app.appendChild(io);
+  $("#exp_db").onclick=exportDb;
+  if(!READ_ONLY){
+    $("#imp_db").onclick=()=>$("#imp_file").click();
+    $("#reset_db").onclick=()=>{
+      if(!confirm("Сбросить базу к примерам? Текущие данные будут удалены.")) return;
+      db=new SQL.Database(); createSchema(); seedExample(); saveDb();
+      toast("База сброшена"); render();
+    };
+  }
+}
+
+/* ============================== ИНИЦИАЛИЗАЦИЯ ============================== */
+async function boot(){
+  try{
+    SQL = await window.initSqlJs({ locateFile: f => CDN + f });
+  }catch(e){
+    $("#loader").style.display="none";
+    const f=$("#fatal"); f.style.display="block";
+    f.innerHTML=`Не удалось загрузить движок SQLite (sql.js) с CDN. Проверьте подключение к интернету и обновите страницу.<br><span class="muted">${esc(e.message)}</span>`;
+    return;
+  }
+  try{
+    await loadDb();
+  }catch(e){
+    $("#loader").style.display="none";
+    const f=$("#fatal"); f.style.display="block";
+    f.innerHTML=`Ошибка при загрузке базы: ${esc(e.message)}`;
+    return;
+  }
+  $("#loader").style.display="none";
+  $("#app").style.display="block";
+  // режим просмотра: прячем вкладку добавления и правки, ставим бейдж
+  if(READ_ONLY){
+    const addNav=document.querySelector('#nav button[data-tab="add"]');
+    if(addNav) addNav.style.display="none";
+    if(state.tab==="add"||state.tab==="categories") state.tab="items";
+  }
+  const mb=$("#modebadge");
+  if(mb){
+    mb.textContent = READ_ONLY ? "Режим: просмотр (только чтение)" : "Режим: редактор";
+    mb.style.background = READ_ONLY ? "#2a3346" : "#1f3a26";
+    mb.style.color = READ_ONLY ? "#cfe0ff" : "#bfe6c8";
+  }
+  document.title = READ_ONLY ? "База предметов WT2 — просмотр" : "База данных предметов — Wild Terra 2";
+  updateStoreBar();
+  render();
+}
+
+$$("#nav button").forEach(b=> b.addEventListener("click",()=>{ state.tab=b.dataset.tab; render(); }));
+$("#modal-bg").addEventListener("click",(e)=>{ if(e.target===$("#modal-bg")){ $("#modal-bg").classList.remove("show"); } });
+document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") $("#modal-bg").classList.remove("show"); });
+
+boot();
+</script>
+</body>
+</html>
