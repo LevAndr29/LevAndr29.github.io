@@ -140,21 +140,12 @@
   .used-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.88rem}
   .used-item .q{color:var(--accent);font-weight:600}
   .tag-food{background:#3a2f1a;border:1px solid var(--accent);color:#e6c878}
-  /* кнопка перехода между редактором и просмотром */
-  header{position:relative}
-  .navlink{position:absolute;top:14px;right:16px;display:inline-block;padding:8px 14px;border-radius:6px;
-    font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;
-    background:var(--accent);color:#1b1d22;border:1px solid var(--accent)}
-  .navlink:hover{filter:brightness(1.12)}
-  .navlink.ghost{background:transparent;color:var(--link);border-color:var(--border)}
-  @media(max-width:640px){.navlink{position:static;display:inline-block;margin-top:10px}}
 </style>
 </head>
 <body>
 <header>
   <h1>База данных предметов — Wild Terra 2</h1>
   <span id="modebadge" class="modebadge"></span>
-  <a id="xnav" class="navlink" href="view.html">👁 Просмотр</a>
   <p>Категории, предметы, рецепты и расчёт цепочки крафта. Данные хранятся в SQLite (sql.js) в вашем браузере.</p>
   <div id="storebar" class="storebar"></div>
 </header>
@@ -192,12 +183,10 @@ let state = { tab:"items", currentItem:null, itemSearch:"", itemCategory:null, c
 const SOURCE_LABELS = { gathered:"Добывается", crafted:"Создаётся", both:"Добывается и создаётся" };
 
 // READ_ONLY=false — редактор (можно добавлять/менять). =true — только просмотр.
-// Вьюер (wildterra2-db-view.html) генерируется из этого файла с READ_ONLY=true.
+// Одна страница: просмотр и редактирование в одном файле.
 const READ_ONLY = false;
-// файл «другой» страницы: в редакторе — просмотрщик, в просмотрщике — редактор
-const XNAV_TARGET = "view.html";
-// имена файлов для кнопок скачивания
-const FILES = { editor:"index.html", viewer:"view.html" };
+// имя файла этой страницы (для кнопки «Скачать HTML с данными»)
+const FILES = { editor:"index.html" };
 const EMBED_PLACEHOLDER = "__WT2_DB__";
 let DATA_SOURCE = "storage"; // "embedded" | "storage" | "seed"
 
@@ -429,8 +418,9 @@ async function loadDb(){
   const embed = readEmbed();
   let chosen=null, fromEmbed=false;
   if(stored && embed){
-    // побеждает источник с БОЛЬШЕЙ версией (свежие правки); при равенстве — встроенный
-    if(verOfB64(stored) > verOfB64(embed)) chosen=stored;
+    // побеждает источник с БОЛЬШЕЙ версией (свежие правки); при равенстве — хранилище,
+    // чтобы страница не подменяла уже сохранённые данные встроенной копией при каждом открытии
+    if(verOfB64(stored) >= verOfB64(embed)) chosen=stored;
     else { chosen=embed; fromEmbed=true; }
   } else if(stored){ chosen=stored; }
   else if(embed){ chosen=embed; fromEmbed=true; }
@@ -1541,16 +1531,14 @@ function renderCalc(app){
     </div>
     ${READ_ONLY?"":`<hr style="border-color:var(--border);margin:14px 0">
     <h2>HTML со встроенной базой (перенос / GitHub Pages)</h2>
-    <p class="hint">Скачанные файлы уже содержат все ваши предметы и рецепты — открываются на любом устройстве без хранилища. Для GitHub Pages: замените ими ${FILES.editor} и ${FILES.viewer} в репозитории и закоммитьте.</p>
+    <p class="hint">Скачанный файл уже содержит все ваши предметы и рецепты — открывается на любом устройстве без хранилища. Для GitHub Pages: замените им ${FILES.editor} в репозитории и закоммитьте.</p>
     <div class="row">
       <button class="btn primary" id="dl_index">Скачать ${FILES.editor} с данными</button>
-      <button class="btn primary" id="dl_view">Скачать ${FILES.viewer} с данными</button>
     </div>`}`;
   app.appendChild(io);
   $("#exp_db").onclick=exportDb;
   if(!READ_ONLY){
-    $("#dl_index").onclick=()=>downloadSiteFile("index");
-    $("#dl_view").onclick=()=>downloadSiteFile("view");
+    $("#dl_index").onclick=()=>downloadSiteFile();
     $("#imp_db").onclick=()=>$("#imp_file").click();
     $("#reset_db").onclick=()=>{
       if(!confirm("Сбросить базу к примерам? Текущие данные будут удалены.")) return;
@@ -1594,28 +1582,14 @@ function injectEmbed(html, b64){
   if(re.test(html)) return html.replace(re, "$1"+b64+"$3");
   return html.replace("</body>", '<script type="text/plain" id="wt2-embed">'+b64+"</scr"+"ipt>\n</body>");
 }
-// превратить исходник редактора в просмотрщик
-function toView(html){
-  return html
-    .replace('<a id="xnav" class="navlink" href="'+FILES.viewer+'">👁 Просмотр</a>',
-             '<a id="xnav" class="navlink ghost" href="'+FILES.editor+'">✏ Редактор</a>')
-    .replace('const XNAV_TARGET = "'+FILES.viewer+'";','const XNAV_TARGET = "'+FILES.editor+'";')
-    .replace("<title>База данных предметов — Wild Terra 2</title>","<title>База предметов WT2 — просмотр</title>")
-    .replace("const READ_ONLY = false;","const READ_ONLY = true;")
-    .replace("данные хранятся в браузере и встраиваются в HTML при скачивании",
-             "режим просмотра (только чтение), данные общие с редактором и хранятся в этом браузере")
-    .replace("«Скачать HTML с данными» (вкладка «Калькулятор крафта») либо «Экспорт .sqlite»",
-             "чтобы добавить или изменить предметы — нажмите «✏ Редактор» справа вверху");
-}
-async function downloadSiteFile(kind){
+async function downloadSiteFile(){
   try{
     toast("Готовим файл…");
     const b64=bytesToB64(db.export());
     let html=await fetchSelfHtml();
     html=injectEmbed(html,b64);
-    if(kind==="view") html=toView(html);
-    saveTextFile(html, kind==="view"?FILES.viewer:FILES.editor);
-    toast("Файл скачан: "+(kind==="view"?FILES.viewer:FILES.editor));
+    saveTextFile(html, FILES.editor);
+    toast("Файл скачан: "+FILES.editor);
   }catch(e){ toast("Ошибка подготовки файла: "+e.message); }
 }
 
@@ -1652,14 +1626,6 @@ async function boot(){
     mb.style.color = READ_ONLY ? "#cfe0ff" : "#bfe6c8";
   }
   document.title = READ_ONLY ? "База предметов WT2 — просмотр" : "База данных предметов — Wild Terra 2";
-  // кнопка перехода между редактором и просмотром (правый верхний угол)
-  const xn=$("#xnav");
-  if(xn){
-    xn.setAttribute("href", XNAV_TARGET);
-    xn.className="navlink"+(READ_ONLY?" ghost":"");
-    xn.textContent=READ_ONLY?"✏ Редактор":"👁 Просмотр";
-    xn.title=READ_ONLY?"Открыть редактор":"Открыть режим просмотра (только чтение)";
-  }
   updateStoreBar();
   render();
 }
